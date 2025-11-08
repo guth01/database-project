@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>University Department Management System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>🎓 University Department Management System</h1>
+                    <p class="subtitle">Database Integrity & Constraint Demonstration</p>
+                </div>
+                <div class="header-actions">
+                    <span class="admin-label">Admin: <strong id="adminName"></strong></span>
+                    <button class="btn-logout" onclick="handleLogout()">Logout</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-btn active" data-tab="departments">Departments</button>
+            <button class="tab-btn" data-tab="faculty">Faculty</button>
+            <button class="tab-btn" data-tab="courses">Courses</button>
+            <button class="tab-btn" data-tab="deptheads">Department Heads</button>
+            <button class="tab-btn" data-tab="schedules">Class Schedules</button>
+        </nav>
+
+        <!-- Message Box for displaying errors/success -->
+        <div id="messageBox" class="message-box hidden"></div>
+
+        <!-- DEPARTMENTS TAB -->
+        <div id="departments" class="tab-content active">
+            <div class="section-header">
+                <h2>Department Management</h2>
+                <button class="btn btn-primary" onclick="showDepartmentForm()">+ Add Department</button>
+            </div>
+
+            <!-- Department Form -->
+            <div id="departmentForm" class="form-container hidden">
+                <h3 id="departmentFormTitle">Add New Department</h3>
+                <form id="deptForm" onsubmit="saveDepartment(event)">
+                    <input type="hidden" id="deptId">
+                    <div class="form-group">
+                        <label for="deptName">Department Name *</label>
+                        <input type="text" id="deptName" required placeholder="e.g., Computer Science">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideDepartmentForm()">Cancel</button>
+                    </div>
+                </form>
+                <div class="constraint-info">
+                    <strong>Constraints:</strong>
+                    <ul>
+                        <li>Department name must be unique</li>
+                        <li>Cannot delete department with assigned faculty or courses</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Department List -->
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Department Name</th>
+                            <th>HOD</th>
+                            <th>HOD Email</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="departmentTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">Loading departments...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- FACULTY TAB -->
+        <div id="faculty" class="tab-content">
+            <div class="section-header">
+                <h2>Faculty Management</h2>
+                <button class="btn btn-primary" onclick="showFacultyForm()">+ Add Faculty</button>
+            </div>
+
+            <!-- Faculty Form -->
+            <div id="facultyForm" class="form-container hidden">
+                <h3 id="facultyFormTitle">Add New Faculty</h3>
+                <form id="facForm" onsubmit="saveFaculty(event)">
+                    <input type="hidden" id="facultyId">
+                    <div class="form-group">
+                        <label for="facultyName">Faculty Name *</label>
+                        <input type="text" id="facultyName" required placeholder="e.g., Dr. John Smith">
+                    </div>
+                    <div class="form-group">
+                        <label for="facultyEmail">Email *</label>
+                        <input type="email" id="facultyEmail" required placeholder="e.g., john.smith@university.edu">
+                    </div>
+                    <div class="form-group">
+                        <label for="facultyPhone">Phone</label>
+                        <input type="tel" id="facultyPhone" placeholder="e.g., +1-234-567-8900">
+                    </div>
+                    <div class="form-group">
+                        <label for="facultyDept">Department</label>
+                        <select id="facultyDept">
+                            <option value="">-- Select Department --</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideFacultyForm()">Cancel</button>
+                    </div>
+                </form>
+                <div class="constraint-info">
+                    <strong>Constraints:</strong>
+                    <ul>
+                        <li>Email must be unique</li>
+                        <li>Department must exist (Foreign Key)</li>
+                        <li>Deleting faculty removes HOD assignment and unassigns from schedules</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Faculty List -->
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Phone</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="facultyTableBody">
+                        <tr>
+                            <td colspan="6" class="loading">Loading faculty...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- COURSES TAB -->
+        <div id="courses" class="tab-content">
+            <div class="section-header">
+                <h2>Course Management</h2>
+                <button class="btn btn-primary" onclick="showCourseForm()">+ Add Course</button>
+            </div>
+
+            <!-- Course Form -->
+            <div id="courseForm" class="form-container hidden">
+                <h3 id="courseFormTitle">Add New Course</h3>
+                <form id="crsForm" onsubmit="saveCourse(event)">
+                    <input type="hidden" id="courseId">
+                    <div class="form-group">
+                        <label for="courseName">Course Name *</label>
+                        <input type="text" id="courseName" required placeholder="e.g., Database Management Systems">
+                    </div>
+                    <div class="form-group">
+                        <label for="courseCredits">Credits *</label>
+                        <input type="number" id="courseCredits" required min="1" max="6" placeholder="e.g., 3">
+                    </div>
+                    <div class="form-group">
+                        <label for="courseDept">Department</label>
+                        <select id="courseDept">
+                            <option value="">-- Select Department --</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideCourseForm()">Cancel</button>
+                    </div>
+                </form>
+                <div class="constraint-info">
+                    <strong>Constraints:</strong>
+                    <ul>
+                        <li>Credits must be at least 1</li>
+                        <li>Department must exist (Foreign Key)</li>
+                        <li>Deleting course cascades to class schedules</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Course List -->
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Course Name</th>
+                            <th>Credits</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="courseTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">Loading courses...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- DEPARTMENT HEADS TAB -->
+        <div id="deptheads" class="tab-content">
+            <div class="section-header">
+                <h2>Department Head Assignments</h2>
+                <button class="btn btn-primary" onclick="showDeptHeadForm()">+ Assign HOD</button>
+            </div>
+
+            <!-- DeptHead Form -->
+            <div id="deptHeadForm" class="form-container hidden">
+                <h3 id="deptHeadFormTitle">Assign Department Head</h3>
+                <form id="hodForm" onsubmit="saveDeptHead(event)">
+                    <input type="hidden" id="originalHodId">
+                    <div class="form-group">
+                        <label for="hodFaculty">Faculty Member *</label>
+                        <select id="hodFaculty" required>
+                            <option value="">-- Select Faculty --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="hodDepartment">Department *</label>
+                        <select id="hodDepartment" required>
+                            <option value="">-- Select Department --</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Assign</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideDeptHeadForm()">Cancel</button>
+                    </div>
+                </form>
+                <div class="constraint-info">
+                    <strong>Constraints:</strong>
+                    <ul>
+                        <li>One HOD per department (UNIQUE constraint)</li>
+                        <li>Faculty can only be HOD of one department</li>
+                        <li>Both faculty and department must exist (Foreign Keys)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- DeptHead List -->
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>HOD ID</th>
+                            <th>Faculty Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="deptHeadTableBody">
+                        <tr>
+                            <td colspan="5" class="loading">Loading department heads...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- CLASS SCHEDULES TAB -->
+        <div id="schedules" class="tab-content">
+            <div class="section-header">
+                <h2>Class Schedule Management</h2>
+                <button class="btn btn-primary" onclick="showScheduleForm()">+ Add Schedule</button>
+            </div>
+
+            <!-- Schedule Form -->
+            <div id="scheduleForm" class="form-container hidden">
+                <h3 id="scheduleFormTitle">Add New Schedule</h3>
+                <form id="schForm" onsubmit="saveSchedule(event)">
+                    <input type="hidden" id="scheduleId">
+                    <div class="form-group">
+                        <label for="scheduleCourse">Course *</label>
+                        <select id="scheduleCourse" required>
+                            <option value="">-- Select Course --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleFaculty">Faculty</label>
+                        <select id="scheduleFaculty">
+                            <option value="">-- Select Faculty --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleDay">Day *</label>
+                        <select id="scheduleDay" required>
+                            <option value="">-- Select Day --</option>
+                            <option value="Monday">Monday</option>
+                            <option value="Tuesday">Tuesday</option>
+                            <option value="Wednesday">Wednesday</option>
+                            <option value="Thursday">Thursday</option>
+                            <option value="Friday">Friday</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleTime">Time Slot *</label>
+                        <input type="text" id="scheduleTime" required placeholder="e.g., 09:00-10:30">
+                    </div>
+                    <div class="form-group">
+                        <label for="scheduleRoom">Room</label>
+                        <input type="text" id="scheduleRoom" placeholder="e.g., Building A, Room 101">
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">Save</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideScheduleForm()">Cancel</button>
+                    </div>
+                </form>
+                <div class="constraint-info">
+                    <strong>Constraints:</strong>
+                    <ul>
+                        <li>Course must exist (Foreign Key)</li>
+                        <li>Faculty must exist if assigned (Foreign Key)</li>
+                        <li>Deleting course removes associated schedules (CASCADE)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Schedule List -->
+            <div class="data-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Course</th>
+                            <th>Faculty</th>
+                            <th>Day</th>
+                            <th>Time Slot</th>
+                            <th>Room</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="scheduleTableBody">
+                        <tr>
+                            <td colspan="7" class="loading">Loading schedules...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
